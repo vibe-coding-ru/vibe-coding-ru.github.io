@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Прокачка промпта</title>
+<meta name="description" content="Вставь черновик промпта, и сайт добавит роль, формат ответа и ограничения, а ещё оценит качество.">
+<link rel="canonical" href="https://vibe-coding-ru.github.io/improve.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Прокачка промпта">
+<meta property="og:description" content="Вставь черновик промпта, и сайт добавит роль, формат ответа и ограничения.">
+<meta property="og:url" content="https://vibe-coding-ru.github.io/improve.html">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:image" content="https://vibe-coding-ru.github.io/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="Prompt Vibe">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://vibe-coding-ru.github.io/og-image.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0d1117">
+<link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+<script src="bg.js"></script>
+<script src="voice.js"></script>
+<link rel="stylesheet" href="app.css">
+<script src="nav-data.js"></script>
+<script src="app.js" defer></script>
+<style>
+.tips{margin:8px 0 0;padding-left:20px;color:var(--mut);font-size:14px;line-height:1.5}
+</style>
+</head>
+<body>
+<main>
+<div class="top">
+<a class="back" href="index.html" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+<h1>Прокачка промпта</h1>
+</div>
+<label>Твой черновик (можно голосом 🎤)</label>
+<textarea id="draft" rows="4" data-voice placeholder="Например: сделай мне экран настроек для игры"></textarea>
+<label>Какой результат нужен</label>
+<input id="goal" placeholder="Например: готовый файл SettingsScreen.kt">
+<label>Стек</label>
+<select id="stack">
+<option>Android, Kotlin, Jetpack Compose</option>
+<option>Android, Kotlin, XML-разметка</option>
+<option>Веб: HTML, CSS, JavaScript</option>
+<option>Python</option>
+<option>Termux и Bash</option>
+<option>GitHub Actions</option>
+</select>
+<input id="own" placeholder="Или свой стек (необязательно)" style="margin-top:8px">
+<label>Формат ответа</label>
+<select id="fmt">
+<option>Полный код файла целиком</option>
+<option>Пошаговый план</option>
+<option>Короткое объяснение и пример</option>
+<option>Таблица сравнения</option>
+<option>Список команд для терминала</option>
+</select>
+<label>Что добавить</label>
+<div class="chk"><input type="checkbox" id="r1" checked><span>Роль опытного разработчика</span></div>
+<div class="chk"><input type="checkbox" id="r2" checked><span>Сначала задать до 3 уточняющих вопросов</span></div>
+<div class="chk"><input type="checkbox" id="r3"><span>Разбить работу на шаги</span></div>
+<div class="chk"><input type="checkbox" id="r4"><span>Termux без nano (через cat)</span></div>
+<div class="chk"><input type="checkbox" id="r5" checked><span>Не хранить ключи и пароли в коде</span></div>
+<div class="chk"><input type="checkbox" id="r6"><span>Объяснять простыми словами</span></div>
+<div class="card" id="score"></div>
+<pre id="out"></pre>
+<div class="cnt" id="cnt"></div>
+<div class="row">
+<button id="cp">Копировать</button>
+<button id="sv" class="gray">В мою библиотеку</button>
+</div>
+</main>
+<div id="toast"></div>
+<script src="lib.js"></script>
+<script>
+function v(id){return $(id).value.trim()}
+function o(id){return $(id).checked}
+function build(){
+var d=v('draft')||'[опиши задачу]';
+var st=v('own')||$('stack').value;
+var p='';
+if(o('r1'))p+='Роль: ты опытный разработчик ('+st+').\n\n';
+p+='Задача: '+d+'\n';
+if(v('goal'))p+='\nЖелаемый результат: '+v('goal')+'\n';
+p+='\nФормат ответа: '+$('fmt').value+'.\n';
+var r=[];
+if(o('r2'))r.push('Если не хватает данных, сначала задай до 3 уточняющих вопросов и дождись моих ответов.');
+if(o('r3'))r.push('Разбей работу на шаги, после каждого шага жди моего «ок».');
+if(o('r4'))r.push("Я работаю в Termux на Android без nano: файлы создавай командами cat <<'EOF', команды давай для вставки в терминал.");
+if(o('r5'))r.push('Не храни ключи, пароли и токены в коде и репозитории, только в секретах.');
+r.push(o('r6')?'Объясняй простыми словами, я быстро учусь.':'Отвечай по делу, без лишних вступлений.');
+p+='\nОграничения:\n- '+r.join('\n- ')+'\n';
+return p}
+function score(){
+var d=v('draft'),words=d?d.split(/\s+/).length:0;
+var C=[
+[d.length>=30,'Опиши задачу подробнее: хотя бы одно-два предложения'],
+[v('goal').length>=5,'Укажи желаемый результат: что именно должно получиться'],
+[words>=8,'Добавь конкретики: названия экранов, функций, ограничения'],
+[o('r2')||o('r3'),'Включи уточняющие вопросы или шаги, ответ станет точнее'],
+[o('r5'),'Включи защиту ключей и паролей']
+];
+var n=C.filter(function(x){return x[0]}).length;
+var s=$('score');s.innerHTML='';
+s.appendChild(el('h3','','Качество промпта: '+n+' из 5'));
+var b=el('div','bar');var f=el('div','fill');f.style.width=(n/5*100)+'%';b.appendChild(f);s.appendChild(b);
+var bad=C.filter(function(x){return !x[0]});
+if(bad.length){var ul=el('ul','tips');bad.forEach(function(x){ul.appendChild(el('li','',x[1]))});s.appendChild(ul)}
+else{s.appendChild(el('p','','Отличный промпт, можно отправлять 🚀'))}
+s.appendChild(el('p','cnt','Оценка по простым правилам, это подсказка, а не приговор.'))}
+function show(){
+var t=build();
+$('out').textContent=t;
+$('cnt').textContent=t.length+' символов, примерно '+tokens(t)+' токенов';
+score()}
+['draft','goal','stack','own','fmt','r1','r2','r3','r4','r5','r6'].forEach(function(id){
+$(id).addEventListener('input',show);$(id).addEventListener('change',show)});
+$('cp').onclick=function(){copyText(build())};
+$('sv').onclick=function(){addToLibrary('Прокачка: '+(v('draft')||'без названия').slice(0,40),['Прокачка','Мои'],build());toast('Сохранено ✅')};
+show();
+</script>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}</script>
+</body>
+</html>

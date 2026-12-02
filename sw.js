@@ -1,5 +1,5 @@
-var C='pv-v5';
-var F=['./','index.html','generator.html','errors.html','spec.html','cheats.html','release.html','about.html','wizard.html','context.html','features.html','projects.html','notes.html','docs.html','learn.html','snippets.html','prompts.js','ideas.js','cheats-data.js','nav-data.js','lib.js','app.js','app.css','theme.css','theme.js','pages.css','bg.js','voice.js','manifest.json','icon-192.png','icon-512.png'];
+var C='pv-v6';
+var F=['./','index.html','generator.html','errors.html','spec.html','cheats.html','release.html','about.html','wizard.html','context.html','features.html','projects.html','notes.html','docs.html','learn.html','snippets.html','improve.html','prompts.js','ideas.js','cheats-data.js','nav-data.js','lib.js','app.js','app.css','theme.css','theme.js','pages.css','bg.js','voice.js','manifest.json','icon-192.png','icon-512.png'];
 self.addEventListener('install',function(e){
 e.waitUntil(caches.open(C).then(function(c){return Promise.all(F.map(function(u){return c.add(u).catch(function(){})}))}));
 self.skipWaiting()});
