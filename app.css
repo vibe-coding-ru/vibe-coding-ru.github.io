@@ -123,3 +123,12 @@ html[data-theme=light] .splash{background:radial-gradient(circle at 50% 35%,#dbe
 .grip{position:relative;height:6px;width:52px;margin-bottom:14px;background:#8b949e99}
 .grip::before{content:"";position:absolute;left:-70px;right:-70px;top:-16px;bottom:-18px}
 #sheet{overscroll-behavior:contain}
+.ov{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(0,0,0,.62)}
+#sheet{transform:translate3d(-50%,100%,0);will-change:transform;contain:layout paint;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
+#sheet.on{transform:translate3d(-50%,0,0)}
+.grip{touch-action:none}
+#pal{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.card,.cmd,input:not([type=checkbox]),select,textarea{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#bnav{transform:translate3d(-50%,0,0);-webkit-backdrop-filter:blur(12px)!important;backdrop-filter:blur(12px)!important}
+body.lock h1{animation-play-state:paused}
+.tile{contain:layout paint}

@@ -186,10 +186,9 @@ dy=e.touches[0].clientY-y0;
 if(!drag){
 if(dy>8&&(grip||sheet.scrollTop<=0)){drag=true;sheet.style.transition='none';ov.style.transition='none'}
 else return}
-if(e.cancelable)e.preventDefault();
 var d=Math.max(dy,0);
-sheet.style.transform='translate(-50%,'+d+'px)';
-ov.style.opacity=String(Math.max(0,1-d/Math.max(sheet.offsetHeight,1)))},{passive:false});
+sheet.style.transform='translate3d(-50%,'+d+'px,0)';
+ov.style.opacity=String(Math.max(0,1-d/Math.max(sheet.offsetHeight,1)))},{passive:true});
 function end(){
 if(!drag)return;
 drag=false;
