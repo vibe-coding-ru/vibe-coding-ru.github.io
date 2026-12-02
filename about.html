@@ -41,10 +41,10 @@
 </div>
 <div class="card">
 <h3>Поддержать проект</h3>
-<p>Если сайт пригодился, поделись им с друзьями или поставь звезду репозиторию.</p>
+<p>Если сайт пригодился, поделись им с друзьями или поддержи проект донатом.</p>
 <div class="row">
 <button id="share">📤 Поделиться сайтом</button>
-<a class="lnk" href="https://github.com/vibe-coding-ru/vibe-coding-ru.github.io" target="_blank" rel="noopener" style="margin:0">⭐ Звезда на GitHub</a>
+<a class="lnk" id="donate" href="#" style="margin:0">💖 Донат</a>
 </div>
 </div>
 <div class="card">
@@ -54,6 +54,7 @@
 </main>
 <div id="toast"></div>
 <script>
+var DONATE='';
 var LINKS={github:'https://github.com/Ivan73738182',rustore:'',telegram:''};
 var NAMES={github:'GitHub',rustore:'RuStore',telegram:'Telegram'};
 var box=document.getElementById('links');
@@ -67,6 +68,9 @@ var url=location.origin+'/';
 if(navigator.share){navigator.share({title:'Prompt Vibe',text:'Библиотека промптов для вайб-кодеров',url:url}).catch(function(){})}
 else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(function(){toast('Ссылка скопирована ✅')})}
 else{toast(url)}};
+var dn=document.getElementById('donate');
+if(DONATE){dn.href=DONATE;dn.target='_blank';dn.rel='noopener'}
+else{dn.onclick=function(e){e.preventDefault();toast('Ссылка на донат скоро появится')}}
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}</script>
 </body>

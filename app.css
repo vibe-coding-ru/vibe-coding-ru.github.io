@@ -120,3 +120,6 @@ html[data-theme=light] .splash{background:radial-gradient(circle at 50% 35%,#dbe
 .nav{flex-wrap:nowrap!important;overflow-x:auto;justify-content:flex-start!important;padding:4px 14px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .nav::-webkit-scrollbar{display:none}
 .nav .pill{flex:none;white-space:nowrap}
+.grip{position:relative;height:6px;width:52px;margin-bottom:14px;background:#8b949e99}
+.grip::before{content:"";position:absolute;left:-70px;right:-70px;top:-16px;bottom:-18px}
+#sheet{overscroll-behavior:contain}
