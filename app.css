@@ -117,3 +117,6 @@ html[data-theme=light] .splash{background:radial-gradient(circle at 50% 35%,#dbe
 #ptr.spin .ic{animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+.nav{flex-wrap:nowrap!important;overflow-x:auto;justify-content:flex-start!important;padding:4px 14px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.nav::-webkit-scrollbar{display:none}
+.nav .pill{flex:none;white-space:nowrap}
