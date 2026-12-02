@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Что нового</title>
+<meta name="description" content="История обновлений сайта.">
+<link rel="canonical" href="https://vibe-coding-ru.github.io/news.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Что нового в Prompt Vibe">
+<meta property="og:description" content="История обновлений сайта.">
+<meta property="og:url" content="https://vibe-coding-ru.github.io/news.html">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:image" content="https://vibe-coding-ru.github.io/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="Prompt Vibe">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://vibe-coding-ru.github.io/og-image.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0d1117">
+<link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+<script src="bg.js"></script>
+<link rel="stylesheet" href="app.css">
+<script src="nav-data.js"></script>
+<script src="app.js" defer></script>
+<style>
+.badge{display:inline-block;font-size:12px;padding:3px 10px;border-radius:12px;background:var(--ac);color:#0d1117;margin-left:8px;vertical-align:middle}
+.nl{margin:6px 0 0;padding-left:20px;line-height:1.55;font-size:15px}
+</style>
+</head>
+<body>
+<main>
+<div class="top">
+<a class="back" href="index.html" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+<h1>Что нового</h1>
+</div>
+<div id="box"></div>
+</main>
+<div id="toast"></div>
+<script src="news-data.js"></script>
+<script src="lib.js"></script>
+<script>
+function fmt(d){var p=String(d).split('-');return p.length===3?p[2]+'.'+p[1]+'.'+p[0]:d}
+var box=$('box');
+NEWS.forEach(function(n,i){
+var c=el('div','card');
+var h=el('h3','',n.t);
+if(i===0)h.appendChild(el('span','badge','Новое'));
+c.appendChild(h);
+c.appendChild(el('p','cnt',fmt(n.d)));
+var ul=el('ul','nl');
+n.x.forEach(function(x){ul.appendChild(el('li','',x))});
+c.appendChild(ul);
+box.appendChild(c)});
+</script>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}</script>
+</body>
+</html>

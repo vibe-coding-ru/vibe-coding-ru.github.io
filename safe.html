@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Защита от утечек</title>
+<meta name="description" content="Вставь код или лог, и сайт закроет токены, ключи и пароли. Всё работает прямо в браузере, ничего не отправляется.">
+<link rel="canonical" href="https://vibe-coding-ru.github.io/safe.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Защита от утечек: скрой ключи и пароли перед отправкой ИИ">
+<meta property="og:description" content="Вставь код или лог, и сайт закроет токены, ключи и пароли. Всё работает прямо в браузере, ничего не отправляется.">
+<meta property="og:url" content="https://vibe-coding-ru.github.io/safe.html">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:image" content="https://vibe-coding-ru.github.io/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="Prompt Vibe">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://vibe-coding-ru.github.io/og-image.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0d1117">
+<link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+<script src="bg.js"></script>
+<link rel="stylesheet" href="app.css">
+<script src="nav-data.js"></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<main>
+<div class="top">
+<a class="back" href="index.html" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+<h1>Защита от утечек</h1>
+</div>
+<div class="card"><p>Вставь код, лог или переписку: сайт закроет ключи, токены и пароли, и текст можно отправлять ИИ. Всё работает прямо в браузере, текст никуда не уходит и нигде не сохраняется.</p></div>
+<label>Текст для проверки</label>
+<textarea id="raw" rows="9" placeholder="Сюда вставь код или лог"></textarea>
+<div class="row">
+<button id="paste" class="gray">📋 Из буфера</button>
+<button id="clr" class="gray">Очистить</button>
+</div>
+<div class="chk"><input type="checkbox" id="pii"><span>Скрывать также почты и телефоны</span></div>
+<div class="card" id="res" hidden></div>
+<label>Результат</label>
+<pre id="out"></pre>
+<div class="row"><button id="cp">Копировать очищенный текст</button></div>
+<div class="card">
+<h3>Проверка репозитория в Termux</h3>
+<p>Команды ищут похожее на секреты в папке проекта. Выполняй в корне репозитория.</p>
+<div id="cmds"></div>
+<p class="cnt">Это быстрая проверка по шаблонам: она может закрыть лишнее и не гарантирует, что нашлось всё. Если секрет уже попал в публичное место (репозиторий, чат, пост), считай его утёкшим: перевыпусти ключ и смени пароль.</p>
+</div>
+</main>
+<div id="toast"></div>
+<script src="lib.js"></script>
+<script>
+var PFX='password|passwd|pwd|secret(?:[_-]?key)?|token|api[_-]?key|access[_-]?key|private[_-]?key|passphrase|пароль';
+function MASK(n){return '[СКРЫТО: '+n+']'}
+function luhn(s){
+var d=s.replace(/\D/g,'');
+if(d.length<13||d.length>19)return false;
+var sum=0,alt=false;
+for(var i=d.length-1;i>=0;i--){var n=+d[i];if(alt){n*=2;if(n>9)n-=9}sum+=n;alt=!alt}
+return sum%10===0}
+function skipVal(v){
+return /^(\$\{|\$\(|\$[A-Za-z_]|%[A-Za-z_]|\{\{|process\.env|System\.getenv|getenv|secrets\.|\*+$|x{3,}$|<[^>]*>$|\[СКРЫТО|String$|Int$|Boolean$|CharArray$|null$|true$|false$|None$|undefined$)/i.test(v)}
+var RULES=[
+{n:'Приватный ключ',re:/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g},
+{n:'GitHub-токен',re:/\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{20,})/g},
+{n:'Токен Telegram-бота',re:/\b\d{8,10}:[A-Za-z0-9_-]{35}\b/g},
+{n:'Ключ Google API',re:/\bAIza[0-9A-Za-z_-]{35}/g},
+{n:'Ключ AWS',re:/\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g},
+{n:'Токен Slack',re:/\bxox[baprs]-[A-Za-z0-9-]{10,}/g},
+{n:'JWT-токен',re:/\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/g},
+{n:'Bearer-токен',re:/(\bBearer\s+)([A-Za-z0-9._~+\/=-]{20,})/g,v:2},
+{n:'Пароль в адресе',re:/(\b[a-z][a-z0-9+.-]*:\/\/[^\s:@\/]+:)([^\s@\/]{3,})(?=@)/gi,v:2},
+{n:'Длинная base64-строка (возможно, файл ключа)',re:/[A-Za-z0-9+\/]{200,}={0,2}/g},
+{n:'Номер карты',re:/\b(?:\d[ -]?){12,18}\d\b/g,fn:function(m){return /^[2-6]/.test(m)&&luhn(m)}},
+{n:'Пароль или секрет в коде',re:new RegExp('((?:'+PFX+')["\']?\\s*(?:[:=]\\s*|\\s+))(["\'])([^"\'\\n]{3,})(?=\\2)','gi'),v:3},
+{n:'Пароль или секрет в коде',re:new RegExp('((?:'+PFX+')["\']?\\s*[:=]\\s*)([^\\s"\',;]{4,})','gi'),v:2},
+{n:'Почта',re:/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g,opt:true},
+{n:'Телефон',re:/(?:\+\d|\b8)[\d\s().-]{9,16}\d/g,opt:true,fn:function(m){var d=m.replace(/\D/g,'').length;return d>=11&&d<=15}}
+];
+function run(text,pii){
+var found={},total=0;
+RULES.forEach(function(r){
+if(r.opt&&!pii)return;
+text=text.replace(r.re,function(){
+var a=[].slice.call(arguments),m=a[0],g=a.slice(1,a.length-2);
+if(r.fn&&!r.fn(m))return m;
+if(r.v){
+var val=g[r.v-1];
+if(skipVal(val))return m;
+g[r.v-1]=MASK(r.n);
+found[r.n]=(found[r.n]||0)+1;total++;
+return g.join('')}
+found[r.n]=(found[r.n]||0)+1;total++;
+return MASK(r.n)})});
+return {text:text,found:found,total:total}}
+var last=null;
+function show(){
+var raw=$('raw').value;
+last=run(raw,$('pii').checked);
+$('out').textContent=raw?last.text:'';
+var box=$('res');
+if(!raw.trim()){box.hidden=true;return}
+box.hidden=false;box.innerHTML='';
+if(last.total){
+box.appendChild(el('h3','','Закрыто мест: '+last.total));
+Object.keys(last.found).forEach(function(k){box.appendChild(el('p','','• '+k+': '+last.found[k]))});
+}else{
+box.appendChild(el('h3','','Явных секретов не найдено'));
+box.appendChild(el('p','','Всё равно просмотри текст глазами перед отправкой.'))}}
+$('raw').addEventListener('input',show);
+$('pii').addEventListener('change',show);
+$('paste').onclick=function(){
+if(navigator.clipboard&&navigator.clipboard.readText){
+navigator.clipboard.readText().then(function(t){$('raw').value=t;show()}).catch(function(){toast('Нет доступа к буферу, вставь вручную')})
+}else{toast('Вставь вручную')}};
+$('clr').onclick=function(){$('raw').value='';show()};
+$('cp').onclick=function(){
+if(!last||!$('raw').value.trim()){toast('Нечего копировать');return}
+sv('pv_safe',1);copyText(last.text)};
+function cmd(t,d){
+var w=el('div','cmd');
+var x=el('div','t');x.appendChild(el('code','',t));x.appendChild(el('small','',d));
+var b=el('button','ico','📋');b.type='button';b.setAttribute('aria-label','Копировать');
+b.onclick=function(){copyText(t)};
+w.append(x,b);return w}
+var CMDS=[
+['grep -rIniE "(password|passwd|secret|token|api[_-]?key)[^a-z]{0,3}[:=]" . --exclude-dir=.git | head -40','Строки, похожие на пароли и токены'],
+['grep -rIl "BEGIN .*PRIVATE KEY" . --exclude-dir=.git','Файлы с приватными ключами'],
+['git ls-files | grep -iE "\\.(jks|keystore|p12|pem|b64)$"','Файлы ключей, добавленные в git'],
+['git log -p | grep -iE "BEGIN .*PRIVATE KEY|ghp_|github_pat_" | head','Следы ключей в истории git'],
+["printf '*.jks\\n*.keystore\\n*.b64\\nlocal.properties\\n' >> .gitignore",'Не пускать файлы ключей в git']
+];
+CMDS.forEach(function(c){$('cmds').appendChild(cmd(c[0],c[1]))});
+show();
+</script>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}</script>
+</body>
+</html>

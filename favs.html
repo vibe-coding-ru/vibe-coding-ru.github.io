@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Избранное</title>
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0d1117">
+<link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+<script src="bg.js"></script>
+<link rel="stylesheet" href="app.css">
+<script src="nav-data.js"></script>
+<script src="app.js" defer></script>
+<style>
+.ico.on{color:#ff6b81;border-color:#ff6b81}
+.tg{color:var(--ac);font-size:13px;margin-bottom:10px}
+.row .cnt{margin:0 0 0 auto}
+</style>
+</head>
+<body>
+<main>
+<div class="top">
+<a class="back" href="index.html" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+<h1>Избранное</h1>
+</div>
+<input id="q" placeholder="Поиск в избранном...">
+<div id="box"></div>
+</main>
+<div id="toast"></div>
+<script src="prompts.js"></script>
+<script src="lib.js"></script>
+<script>
+var K_F='pv_fav',K_S='pv_stats';
+function all(){
+var a=PROMPTS.map(function(p){return {key:'b:'+p.title,title:p.title,tags:p.tags,text:p.text,mine:false}});
+var c=ld('pv_custom',[]);
+if(Array.isArray(c))c.forEach(function(p){a.push({key:'c:'+p.id,title:p.title,tags:p.tags||[],text:p.text,mine:true})});
+return a}
+function stat(k){var s=ld(K_S,{});return s[k]||{c:0,v:0}}
+function bump(k){var s=ld(K_S,{});var x=s[k]||{c:0,v:0};x.c=(x.c||0)+1;s[k]=x;sv(K_S,s)}
+function toggleFav(k){
+var f=ld(K_F,[]);if(!Array.isArray(f))f=[];
+var i=f.indexOf(k);
+if(i>-1){f.splice(i,1)}else{f.push(k)}
+sv(K_F,f)}
+function share(p){
+var link=p.mine?'':location.origin+'/#'+encodeURIComponent(p.title);
+var text=p.title+'\n\n'+p.text+(link?'\n\n'+link:'');
+if(navigator.share){navigator.share({title:p.title,text:text}).catch(function(){})}
+else{copyText(text,'Скопировано, можно отправлять ✅')}}
+function card(p,fav){
+var c=el('div','card');
+c.appendChild(el('h3','',p.title));
+c.appendChild(el('div','tg',p.tags.map(function(t){return '#'+t}).join(' ')));
+c.appendChild(el('pre','',p.text));
+var r=el('div','row');
+var cb=el('button','','Копировать');cb.type='button';
+cb.onclick=function(){bump(p.key);copyText(p.text);render()};
+var fb=el('button','ico'+(fav?' on':''),fav?'♥':'♡');fb.type='button';
+fb.onclick=function(){toggleFav(p.key);render()};
+var sb=el('button','ico','📤');sb.type='button';
+sb.onclick=function(){share(p)};
+r.append(cb,fb,sb);
+r.appendChild(el('span','cnt','Скопировано: '+stat(p.key).c));
+c.appendChild(r);
+return c}
+function render(){
+var q=$('q').value.trim().toLowerCase();
+var fav=ld(K_F,[]);if(!Array.isArray(fav))fav=[];
+var a=all();
+function ok(p){return !q||(p.title+' '+p.text+' '+p.tags.join(' ')).toLowerCase().indexOf(q)>-1}
+var mine=a.filter(function(p){return fav.indexOf(p.key)>-1&&ok(p)});
+var top=a.filter(function(p){return fav.indexOf(p.key)<0&&stat(p.key).c>0&&ok(p)}).sort(function(x,y){return stat(y.key).c-stat(x.key).c}).slice(0,5);
+var box=$('box');box.innerHTML='';
+box.appendChild(el('h2','','♥ Избранное ('+mine.length+')'));
+if(!mine.length)box.appendChild(el('p','cnt','Пока пусто. Нажми ♡ у промпта на главной.'));
+mine.forEach(function(p){box.appendChild(card(p,true))});
+if(top.length){
+box.appendChild(el('h2','','Часто копируешь'));
+top.forEach(function(p){box.appendChild(card(p,false))})}}
+$('q').oninput=render;
+render();
+</script>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}</script>
+</body>
+</html>

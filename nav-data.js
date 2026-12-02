@@ -14,5 +14,10 @@ var PV_PAGES=[
 {h:'learn.html',n:'Обучалка',d:'Термины простыми словами',i:'cap',kw:'обучение термины viewmodel gradle compose'},
 {h:'docs.html',n:'README и RuStore',d:'Описания и политика',i:'file',kw:'readme описание rustore политика ключевые слова'},
 {h:'release.html',n:'Чек-лист релиза',d:'Перед публикацией',i:'rocket',kw:'релиз rustore чек-лист'},
+{h:'safe.html',n:'Защита от утечек',d:'Скрой ключи и пароли',i:'shield',kw:'утечки секреты ключи пароли токены безопасность'},
+{h:'icon.html',n:'Иконка приложения',d:'PNG для магазина',i:'image',kw:'иконка логотип png rustore'},
+{h:'workflow.html',n:'Сборка в Actions',d:'Готовый workflow',i:'gear',kw:'workflow actions yml сборка apk подпись'},
+{h:'favs.html',n:'Избранное',d:'Любимые промпты',i:'heart',kw:'избранное любимые'},
+{h:'news.html',n:'Что нового',d:'История обновлений',i:'news',kw:'новости обновления что нового'},
 {h:'about.html',n:'О проекте',d:'Ссылки и поддержка',i:'info',kw:'о проекте контакты'}
 ];

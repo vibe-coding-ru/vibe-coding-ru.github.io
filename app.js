@@ -13,6 +13,11 @@ var M=Object.assign({copies:0,visited:{},theme:0,accent:0,search:0},ld('pv_meta'
 function saveM(){sv('pv_meta',M)}
 
 var ICONS={
+shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+image:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 16l-5-5-8 8"/>',
+gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+heart:'<path d="M12 21s-8-5.5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 10c0 5.5-8 11-8 11z"/>',
+news:'<path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 8h3v9a2 2 0 0 1-2 2M8 9h5M8 13h5"/>',
 home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
 bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
 doc:'<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h6M9 17h6"/>',
@@ -116,6 +121,9 @@ var ACH=[
 {id:'proj',i:'🗂️',n:'Менеджер',d:'Создай первый проект',ok:function(){return arrN('pv_projects')>=1}},
 {id:'learn',i:'🎓',n:'Студент',d:'Отметь 5 терминов как понятые',ok:function(){return arrN('pv_learn')>=5}},
 {id:'notes',i:'📝',n:'Организатор',d:'Добавь задачу в заметки сессии',ok:function(){var n=ld('pv_notes',{});return ((n.todo||[]).length+(n.done||[]).length)>=1}},
+{id:'safe',i:'🛡️',n:'Бдительный',d:'Скопируй очищенный текст в «Защите от утечек»',ok:function(){return !!ld('pv_safe',0)}},
+{id:'icon',i:'🎨',n:'Дизайнер иконок',d:'Скачай иконку приложения',ok:function(){return !!ld('pv_icon',0)}},
+{id:'wf',i:'⚙️',n:'Автоматизатор сборки',d:'Скопируй workflow для GitHub Actions',ok:function(){return !!ld('pv_wf',0)}},
 {id:'owl',i:'🦉',n:'Ночная сова',d:'Зайди на сайт ночью',ok:function(){return new Date().getHours()<5}}
 ];
 var q=[],showing=false;

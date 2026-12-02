@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сборка в GitHub Actions</title>
+<meta name="description" content="Готовый файл сборки APK для GitHub Actions, подпись берётся только из секретов.">
+<link rel="canonical" href="https://vibe-coding-ru.github.io/workflow.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Генератор workflow для GitHub Actions">
+<meta property="og:description" content="Готовый файл сборки APK для GitHub Actions, подпись берётся только из секретов.">
+<meta property="og:url" content="https://vibe-coding-ru.github.io/workflow.html">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:image" content="https://vibe-coding-ru.github.io/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="Prompt Vibe">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://vibe-coding-ru.github.io/og-image.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0d1117">
+<link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+<script src="bg.js"></script>
+<link rel="stylesheet" href="app.css">
+<script src="nav-data.js"></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<main>
+<div class="top">
+<a class="back" href="index.html" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+<h1>Сборка в Actions</h1>
+</div>
+<label>Тип проекта</label>
+<select id="ptype">
+<option value="android">Android (Gradle)</option>
+<option value="python">Python</option>
+<option value="node">Node.js</option>
+</select>
+<label>Название сборки</label>
+<input id="wname" value="Build APK">
+<label>Запускать</label>
+<div class="chk"><input type="checkbox" id="tPush" checked><span>При push в ветку</span></div>
+<input id="branch" value="main" style="margin-bottom:10px">
+<div class="chk"><input type="checkbox" id="tManual" checked><span>Вручную (кнопка Run workflow)</span></div>
+<div class="chk"><input type="checkbox" id="tTag"><span>При создании тега v*</span></div>
+<div id="gAnd">
+<label>Что собираем</label>
+<select id="btype">
+<option value="debug">Debug APK (без подписи)</option>
+<option value="apk">Release APK (с подписью)</option>
+<option value="aab">Release AAB (с подписью)</option>
+</select>
+<label>Модуль приложения</label>
+<input id="module" value="app">
+<label>Версия Java</label>
+<select id="java"><option>17</option><option>21</option><option>11</option></select>
+<div class="chk"><input type="checkbox" id="art" checked><span>Сохранять результат как артефакт сборки</span></div>
+</div>
+<div id="gPy" hidden>
+<label>Версия Python</label>
+<select id="pyver"><option>3.12</option><option>3.11</option><option>3.10</option></select>
+<div class="chk"><input type="checkbox" id="reqs" checked><span>Ставить зависимости из requirements.txt</span></div>
+<div class="chk"><input type="checkbox" id="pytest"><span>Запускать тесты (pytest)</span></div>
+</div>
+<div id="gNode" hidden>
+<label>Версия Node.js</label>
+<select id="nodever"><option>20</option><option>22</option></select>
+<div class="chk"><input type="checkbox" id="ntest" checked><span>Запускать тесты</span></div>
+<div class="chk"><input type="checkbox" id="nbuild" checked><span>Собирать проект</span></div>
+<p class="cnt">Нужен файл package-lock.json: команда npm ci без него не работает.</p>
+</div>
+<label>Имя файла</label>
+<input id="fname" value="build.yml">
+<h2>Файл workflow</h2>
+<pre id="yml"></pre>
+<div class="row"><button id="cy">Копировать файл</button></div>
+<h2>Команда для Termux</h2>
+<div id="tcmd"></div>
+<div id="rel" hidden>
+<h2>Подпись приложения</h2>
+<div class="card">
+<p><b>1.</b> Закодируй ключ в Termux. Результат это секрет: не показывай его в чатах и не клади в репозиторий.</p>
+<div id="c1"></div>
+<p><b>2.</b> В репозитории на github.com открой Settings → Secrets and variables → Actions → New repository secret и создай 4 секрета: KEYSTORE_BASE64 (результат шага 1), KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD.</p>
+<p><b>3.</b> Закрой файлы ключей от git и удали временный файл с кодом:</p>
+<div id="c2"></div>
+<p><b>4.</b> Добавь подпись в build.gradle модуля (впиши внутрь существующих блоков android, buildTypes):</p>
+<select id="dsl"><option value="groovy">build.gradle (Groovy)</option><option value="kts">build.gradle.kts (Kotlin)</option></select>
+<pre id="gr"></pre>
+<div class="row"><button id="cg" class="gray">Копировать фрагмент</button></div>
+</div>
+</div>
+<p class="cnt">Версии действий (checkout, setup-java и др.) со временем обновляются: если GitHub напишет предупреждение, поменяй номер версии.</p>
+</main>
+<div id="toast"></div>
+<script src="lib.js"></script>
+<script>
+function v(id){return $(id).value.trim()}
+function o(id){return $(id).checked}
+function cmd(t,d){
+var w=el('div','cmd');
+var x=el('div','t');x.appendChild(el('code','',t));x.appendChild(el('small','',d));
+var b=el('button','ico','📋');b.type='button';b.setAttribute('aria-label','Копировать');
+b.onclick=function(){copyText(t)};
+w.append(x,b);return w}
+function gen(){
+var t=v('ptype'),br=v('branch')||'main',nm=v('wname')||'Build';
+var s='name: '+nm+'\n\non:\n';
+var pl=[];
+if(o('tPush'))pl.push('    branches: [ '+br+' ]');
+if(o('tTag'))pl.push("    tags: [ 'v*' ]");
+if(pl.length)s+='  push:\n'+pl.join('\n')+'\n';
+if(o('tManual')||!pl.length)s+='  workflow_dispatch:\n';
+var L=['','jobs:','  build:','    runs-on: ubuntu-latest','    steps:','      - uses: actions/checkout@v4'];
+if(t==='android'){
+var bt=v('btype'),mod=v('module')||'app';
+var task=bt==='debug'?'assembleDebug':bt==='apk'?'assembleRelease':'bundleRelease';
+L.push('      - uses: actions/setup-java@v4','        with:','          distribution: temurin',"          java-version: '"+v('java')+"'",'          cache: gradle');
+L.push('      - name: Права на gradlew','        run: chmod +x gradlew');
+if(bt!=='debug'){
+L.push('      - name: Подготовка ключа подписи','        env:','          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}','        run: echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"');
+L.push('      - name: Сборка','        env:','          KEYSTORE_PATH: ${{ runner.temp }}/release.jks','          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}','          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}','          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}','        run: ./gradlew :'+mod+':'+task);
+}else{
+L.push('      - name: Сборка','        run: ./gradlew :'+mod+':'+task)}
+if(o('art')){
+var p=bt==='debug'?mod+'/build/outputs/apk/debug/*.apk':bt==='apk'?mod+'/build/outputs/apk/release/*.apk':mod+'/build/outputs/bundle/release/*.aab';
+var an=bt==='debug'?'app-debug':bt==='apk'?'app-release':'app-bundle';
+L.push('      - uses: actions/upload-artifact@v4','        with:','          name: '+an,'          path: '+p)}
+}else if(t==='python'){
+L.push('      - uses: actions/setup-python@v5','        with:',"          python-version: '"+v('pyver')+"'");
+if(o('reqs'))L.push('      - name: Зависимости','        run: pip install -r requirements.txt');
+if(o('pytest'))L.push('      - name: Тесты','        run: |','          pip install pytest','          pytest');
+if(!o('reqs')&&!o('pytest'))L.push('      - run: python --version');
+}else{
+L.push('      - uses: actions/setup-node@v4','        with:',"          node-version: '"+v('nodever')+"'",'          cache: npm','      - run: npm ci');
+if(o('ntest'))L.push('      - run: npm test --if-present');
+if(o('nbuild'))L.push('      - run: npm run build --if-present')}
+return s+L.join('\n')+'\n'}
+function gradle(){
+if(v('dsl')==='kts')return ['android {','    signingConfigs {','        create("release") {','            storeFile = file(System.getenv("KEYSTORE_PATH") ?: "release.jks")','            storePassword = System.getenv("KEYSTORE_PASSWORD")','            keyAlias = System.getenv("KEY_ALIAS")','            keyPassword = System.getenv("KEY_PASSWORD")','        }','    }','    buildTypes {','        getByName("release") {','            signingConfig = signingConfigs.getByName("release")','        }','    }','}'].join('\n');
+return ['android {','    signingConfigs {','        release {','            storeFile file(System.getenv("KEYSTORE_PATH") ?: "release.jks")','            storePassword System.getenv("KEYSTORE_PASSWORD")','            keyAlias System.getenv("KEY_ALIAS")','            keyPassword System.getenv("KEY_PASSWORD")','        }','    }','    buildTypes {','        release {','            signingConfig signingConfigs.release','        }','    }','}'].join('\n')}
+var cur='';
+function show(){
+var t=v('ptype');
+$('gAnd').hidden=t!=='android';
+$('gPy').hidden=t!=='python';
+$('gNode').hidden=t!=='node';
+$('rel').hidden=!(t==='android'&&v('btype')!=='debug');
+cur=gen();
+$('yml').textContent=cur;
+var fn=v('fname')||'build.yml';
+var box=$('tcmd');box.innerHTML='';
+box.appendChild(cmd('mkdir -p .github/workflows\ncat > .github/workflows/'+fn+" <<'EOF'\n"+cur+'EOF','Выполни в папке проекта (cd ~/ИМЯ_ПРОЕКТА), потом pub или git add, commit, push'));
+$('gr').textContent=gradle()}
+Array.prototype.forEach.call(document.querySelectorAll('main input, main select'),function(e){
+e.addEventListener('input',show);e.addEventListener('change',show)});
+$('cy').onclick=function(){sv('pv_wf',1);copyText(cur)};
+$('cg').onclick=function(){copyText(gradle())};
+$('c1').appendChild(cmd('base64 -w0 ~/ПУТЬ/release.jks','Вывод длинный, это секрет'));
+$('c1').appendChild(cmd('base64 -w0 ~/ПУТЬ/release.jks | termux-clipboard-set','То же, но сразу в буфер (нужно приложение Termux:API)'));
+$('c2').appendChild(cmd("printf '*.jks\\n*.keystore\\n*.b64\\n' >> .gitignore",'Не пускать ключи в git'));
+$('c2').appendChild(cmd('rm -f ~/key.b64','Удалить временный файл, если создавал его'));
+show();
+</script>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}</script>
+</body>
+</html>

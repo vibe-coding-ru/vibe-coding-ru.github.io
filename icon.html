@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Иконка приложения</title>
+<meta name="description" content="Нарисуй иконку приложения и скачай PNG нужных размеров.">
+<link rel="canonical" href="https://vibe-coding-ru.github.io/icon.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Генератор иконки приложения">
+<meta property="og:description" content="Нарисуй иконку приложения и скачай PNG нужных размеров.">
+<meta property="og:url" content="https://vibe-coding-ru.github.io/icon.html">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:image" content="https://vibe-coding-ru.github.io/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="Prompt Vibe">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://vibe-coding-ru.github.io/og-image.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0d1117">
+<link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+<script src="bg.js"></script>
+<link rel="stylesheet" href="app.css">
+<script src="nav-data.js"></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<main>
+<div class="top">
+<a class="back" href="index.html" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+<h1>Иконка приложения</h1>
+</div>
+<div class="card" style="text-align:center">
+<div style="display:inline-block;background:repeating-conic-gradient(#8b949e33 0% 25%,transparent 0% 50%) 50%/20px 20px;border-radius:16px;padding:8px">
+<canvas id="cv" width="512" height="512" style="width:min(70vw,280px);height:auto;display:block"></canvas>
+</div>
+</div>
+<label>Название приложения (из него берутся буквы)</label>
+<input id="name" maxlength="30" placeholder="Например: Noxfire">
+<label>Символ: буква, эмодзи или знак (пусто, то первые буквы названия)</label>
+<input id="glyph" maxlength="4" placeholder="N, ⚡, 🎮">
+<label>Форма</label>
+<select id="shape">
+<option value="rounded">Скруглённый квадрат</option>
+<option value="squircle">Мягкая форма</option>
+<option value="circle">Круг</option>
+<option value="square">Квадрат</option>
+</select>
+<label>Цвета фона</label>
+<div class="row">
+<input type="color" id="c1" value="#58a6ff" style="flex:1;height:48px;padding:4px">
+<input type="color" id="c2" value="#a371f7" style="flex:1;height:48px;padding:4px">
+</div>
+<div class="row" id="sw"></div>
+<label>Цвет символа</label>
+<input type="color" id="fg" value="#ffffff" style="height:48px;padding:4px">
+<label>Размер символа</label>
+<input type="range" id="gsize" min="30" max="90" value="58">
+<div class="chk"><input type="checkbox" id="glow" checked><span>Блик</span></div>
+<div class="chk"><input type="checkbox" id="shadow" checked><span>Тень под символом</span></div>
+<div class="row"><button id="rnd">🎲 Случайный стиль</button></div>
+<div class="row">
+<button id="s512">Скачать 512</button>
+<button id="s192" class="gray">Скачать 192</button>
+<button id="sall" class="gray">Все размеры</button>
+</div>
+<div class="card">
+<h3>Куда положить в проекте</h3>
+<p>Файлы сохраняются в «Загрузки». Команда ниже раскладывает размеры по папкам Android (замени ИМЯ_ПРОЕКТА). Подходит для простой иконки: если в проекте уже есть адаптивная иконка в XML, понадобится другой способ. Размеры для магазина смотри в требованиях консоли.</p>
+<div id="cmds"></div>
+</div>
+</main>
+<div id="toast"></div>
+<script src="lib.js"></script>
+<script>
+function val(id){return $(id).value}
+function initials(n){var w=n.trim().split(/\s+/).filter(Boolean);if(!w.length)return 'A';return (w.length===1?w[0].slice(0,2):w[0][0]+w[1][0]).toUpperCase()}
+function path(x,s,shape){
+var r={rounded:s*0.22,squircle:s*0.34,circle:s/2,square:0}[shape]||0;
+x.beginPath();x.moveTo(r,0);x.lineTo(s-r,0);x.arcTo(s,0,s,r,r);x.lineTo(s,s-r);x.arcTo(s,s,s-r,s,r);x.lineTo(r,s);x.arcTo(0,s,0,s-r,r);x.lineTo(0,r);x.arcTo(0,0,r,0,r);x.closePath()}
+function draw(c,s){
+c.width=s;c.height=s;
+var x=c.getContext('2d');
+x.clearRect(0,0,s,s);
+path(x,s,val('shape'));
+var g=x.createLinearGradient(0,0,s,s);g.addColorStop(0,val('c1'));g.addColorStop(1,val('c2'));
+x.fillStyle=g;x.fill();
+x.save();x.clip();
+if($('glow').checked){
+var rg=x.createRadialGradient(s*.3,s*.25,0,s*.3,s*.25,s*.8);
+rg.addColorStop(0,'rgba(255,255,255,.35)');rg.addColorStop(1,'rgba(255,255,255,0)');
+x.fillStyle=rg;x.fillRect(0,0,s,s)}
+x.restore();
+var t=val('glyph').trim()||initials(val('name'));
+var len=Array.from(t).length;
+var fs=s*(val('gsize')/100);
+if(len>1)fs=fs/(1+(len-1)*0.45);
+x.font='800 '+fs+'px system-ui,-apple-system,"Segoe UI",Roboto,"Noto Color Emoji",sans-serif';
+x.textAlign='center';x.textBaseline='middle';
+if($('shadow').checked){x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=s*.04;x.shadowOffsetY=s*.015}
+x.fillStyle=val('fg');
+x.fillText(t,s/2,s/2+fs*0.04)}
+var IDS=['name','glyph','shape','c1','c2','fg','gsize','glow','shadow'];
+function store(){var o={};IDS.forEach(function(id){var e=$(id);o[id]=e.type==='checkbox'?e.checked:e.value});sv('pv_icon_cfg',o)}
+function restore(){
+var o=ld('pv_icon_cfg',null);
+if(!o)return;
+IDS.forEach(function(id){if(o[id]==null)return;var e=$(id);if(e.type==='checkbox'){e.checked=!!o[id]}else{e.value=o[id]}})}
+function show(){draw($('cv'),512);store()}
+IDS.forEach(function(id){$(id).addEventListener('input',show);$(id).addEventListener('change',show)});
+function save(size){
+var c=document.createElement('canvas');draw(c,size);
+c.toBlob(function(b){
+if(!b){toast('Не получилось сохранить');return}
+var a=document.createElement('a');
+a.href=URL.createObjectURL(b);a.download='icon-'+size+'.png';
+document.body.appendChild(a);a.click();a.remove();
+setTimeout(function(){URL.revokeObjectURL(a.href)},5000);
+sv('pv_icon',1);toast('Сохранено в «Загрузки» ✅')},'image/png')}
+$('s512').onclick=function(){save(512)};
+$('s192').onclick=function(){save(192)};
+$('sall').onclick=function(){
+[512,192,144,96,72,48].forEach(function(s,i){setTimeout(function(){save(s)},i*600)});
+toast('Сохраняю 6 файлов, разреши несколько загрузок')};
+function hex(h,s,l){
+s/=100;l/=100;
+var k=function(n){return (n+h/30)%12},a=s*Math.min(l,1-l);
+var f=function(n){var c=l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return Math.round(255*c).toString(16).padStart(2,'0')};
+return '#'+f(0)+f(8)+f(4)}
+$('rnd').onclick=function(){
+var h=Math.random()*360;
+$('c1').value=hex(h,85,60);$('c2').value=hex((h+50)%360,80,45);show()};
+var PRE=[['#58a6ff','#a371f7'],['#3fb950','#1a7f37'],['#f0883e','#d1242f'],['#ff6b81','#a371f7'],['#161b22','#1f6feb'],['#f2cc60','#f0883e']];
+PRE.forEach(function(p){
+var b=el('button','');b.type='button';b.setAttribute('aria-label','Цвета');
+b.style.cssText='width:44px;height:44px;padding:0;border-radius:50%;background:linear-gradient(135deg,'+p[0]+','+p[1]+')';
+b.onclick=function(){$('c1').value=p[0];$('c2').value=p[1];show()};
+$('sw').appendChild(b)});
+function cmd(t,d){
+var w=el('div','cmd');
+var x=el('div','t');x.appendChild(el('code','',t));x.appendChild(el('small','',d));
+var b=el('button','ico','📋');b.type='button';b.setAttribute('aria-label','Копировать');
+b.onclick=function(){copyText(t)};
+w.append(x,b);return w}
+$('cmds').appendChild(cmd(['cd ~/ИМЯ_ПРОЕКТА/app/src/main/res','for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do n=${d%%:*}; s=${d##*:}; mkdir -p mipmap-$n; cp /storage/emulated/0/Download/icon-$s.png mipmap-$n/ic_launcher.png; done'].join('\n'),'Раскладывает иконки по папкам mipmap'));
+restore();show();
+</script>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}</script>
+</body>
+</html>
