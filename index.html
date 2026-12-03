@@ -64,6 +64,7 @@ pre{white-space:pre-wrap;word-wrap:break-word;font-family:inherit;font-size:14px
 <link rel="stylesheet" href="app.css">
 <script src="nav-data.js"></script>
 <script src="app.js" defer></script>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 </head>
 <body>
 <header>
@@ -267,5 +268,6 @@ if(location.hash.length>1){try{$('q').value=decodeURIComponent(location.hash.sli
 render(true);
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}</script>
+<script src="install.js"></script>
 </body>
 </html>

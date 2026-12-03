@@ -1,14 +1,17 @@
 {
-"name": "Prompt Vibe",
-"short_name": "PromptVibe",
-"description": "Библиотека и генератор промптов для вайб-кодеров",
-"start_url": "./",
-"scope": "./",
-"display": "standalone",
-"background_color": "#0d1117",
-"theme_color": "#0d1117",
-"icons": [
-{"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
-{"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
-]
+  "name": "Prompt Vibe",
+  "short_name": "Prompt Vibe",
+  "description": "Библиотека промптов для вайб-кодеров",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1020",
+  "theme_color": "#0b1020",
+  "lang": "ru",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
 }
